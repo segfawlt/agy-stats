@@ -1,6 +1,6 @@
 # agy-stats
 
-Zero-dependency, single-file telemetry, live quota pacing, and session trace analytics for **Google Antigravity** — supporting both **Antigravity CLI (`agy`)** and **Antigravity Desktop / IDE**.
+Zero-dependency, single-file telemetry, live quota visibility, and session trace analytics for **Google Antigravity** — supporting **Antigravity CLI (`agy`)**, **Antigravity ACP (`pi`)**, and **Antigravity Desktop / IDE**.
 
 Ships as a standalone Python 3 stdlib executable (`agy-stats`) with an interactive Web Dashboard (`http://localhost:3872`) and rich terminal CLI reports (`agy stats --cli`). Zero `pip` packages, zero Node/npm dependencies, zero `sudo`, and zero global `PATH` bloat.
 
@@ -10,7 +10,7 @@ Ships as a standalone Python 3 stdlib executable (`agy-stats`) with an interacti
 
 ## Platform & Surface Support
 
-`agy-stats` automatically discovers and aggregates session logs and metadata across all local Antigravity surfaces (`~/.gemini/antigravity-cli`, `~/.gemini/antigravity`, and `~/.gemini/antigravity-ide`).
+`agy-stats` automatically discovers and aggregates session logs and metadata across all local Antigravity surfaces (`~/.gemini/antigravity-cli`, `~/.gemini/antigravity`, `~/.gemini/antigravity-ide`, extra `~/.gemini/antigravity*` roots, `AGY_STATS_DATA_DIRS`, and `config.json` `data_dirs`), tagging sessions by surface (`CLI`, `ACP`, `Desktop`, `IDE`).
 
 | Platform | Shells Configured | Surfaces Supported | Status |
 | :--- | :--- | :--- | :--- |
@@ -112,7 +112,7 @@ Installing `agy-stats` automatically registers a top-level `/stats` command (`~/
 /stats 6h | 24h       # Custom hour window overview & activity chart
 /stats today          # Today's overview & hourly activity chart since midnight
 /stats 7d | 30d | all # Multi-day or all-time overview & daily bar chart
-/stats days           # 10-day daily token & weekly quota bar chart
+/stats days           # 10-day daily token & session activity ledger
 /stats set <range>    # Change what bare /stats prints by default (e.g. /stats set today)
 /stats web            # Launch detached Web Dashboard at http://localhost:3872 (auto-closes 3m after tab closes)
 /stats web stop       # Immediately stop the background Web Dashboard server
@@ -127,10 +127,10 @@ agy stats --web              # Start Web Dashboard at http://localhost:3872
 agy stats --web --no-open    # Start Web Dashboard server without opening a browser tab
 agy stats --cli              # Print full terminal telemetry overview
 agy stats --summary          # Compact 1-line telemetry & quota status banner
-agy stats --quota            # Live 5-hour & weekly server quota pools + pacing runway
+agy stats --quota            # Live server quota pools & reset countdowns
 agy stats --tokens           # Token spend, cache hit rate, model mix & daily ledger
-agy stats --models           # Per-model token, latency, error & quota breakdown
-agy stats --sessions         # Top sessions ranked by weekly quota share
+agy stats --models           # Per-model token, latency, error & share breakdown
+agy stats --sessions         # Top sessions ranked by token spend
 agy stats --tools            # Tool call & shell command leaderboard
 agy stats --frustration      # Detected frustration & error-loop signals
 agy stats --today            # Filter CLI ledger to today
@@ -141,13 +141,11 @@ agy stats --all              # Show full historical daily ledger
 agy stats --json             # Emit raw structured JSON telemetry
 ```
 
-### Model Attribution & Token Authority (Orchestrator era)
+### Model Attribution & Token Authority
 
-agy-stats attributes every request to the model that actually served it — including **Orchestrator (Carbon) / Orchestrator (Argon)** planning steps, delegated **Gemini Flash Worker (internal)** calls, and **Gemini 4 Carbon / Argon / Hydrogen** tiers — via each transcript record's own `model` field plus a central alias table. Mid-session model switches are tracked from `Model Selection` events, and quota pacing weights for the new Orchestrator / Hydrogen tiers are initial estimates pending `/usage` delta calibration.
+agy-stats attributes every request to the model that actually served it — including **Orchestrator (Carbon) / Orchestrator (Argon)** planning steps, delegated **Gemini Flash Worker (internal)** calls, and **Gemini 4 Carbon / Argon / Hydrogen** tiers — via each transcript record's own `model` field plus a central alias table. Mid-session model switches are tracked from `Model Selection` events, and unknown slugs preserve their raw model ID without substring misattribution.
 
-Token totals are **DB-authoritative**: the `conversations/*.db` databases (`gen_metadata` / `steps` protobuf rows) carry identity-keyed usage that lets retries, step mirrors, and source copies be merged instead of double-counted, and restores days whose transcript records were compacted. Transcripts remain the source for latency, tools, errors, and frustration signals, and act as fallback when a database is unreadable. Run `agy stats --json` and inspect the `reconciliation` block to see the per-day before/after of that alignment.
-
-Quota pacing is **self-calibrating**: whenever the current 5-hour window has burned at least 8% server-side (and 30+ minutes have elapsed), the estimated units are compared against the server's own `/usage` delta and a guarded multiplicative scale (clamped, EMA-smoothed, one update per 10 minutes) is persisted to `~/.config/agy-stats/weight_scales.json` — so dedicated Orchestrator sessions automatically pull the "This setup" pacing onto server truth. Inspect `weight_scales` in `--json` output to see the current factor and its measurement history.
+Token totals are **DB-authoritative**: the `conversations/*.db` databases (`gen_metadata` / `steps` protobuf rows) carry identity-keyed usage that lets retries, step mirrors, and source copies be merged instead of double-counted, and restores days whose transcript records were compacted. Transcripts remain the source for latency, tools, errors, and frustration signals, and act as fallback when a database is unreadable. Quota status is read directly from live server `/usage` data with no local quota-weight estimation or pacing predictions.
 
 ### Onboarding, Preferences & Maintenance
 
