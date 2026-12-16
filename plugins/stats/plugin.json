@@ -8,7 +8,7 @@
     "url": "https://github.com/segfawlt/agy-stats"
   },
   "repository": "https://github.com/segfawlt/agy-stats",
-  "license": "MIT",
+  "license": "GPL-3.0",
   "keywords": [
     "telemetry",
     "quota",

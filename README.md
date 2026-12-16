@@ -80,4 +80,4 @@ agy plugin validate plugins/stats --strict
 
 ## License
 
-MIT
+[GPL-3.0](LICENSE)

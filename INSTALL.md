@@ -4,15 +4,19 @@
 
 ## Agent Guardrails
 
-- Require **Python 3.8+** (`python3` on Linux, macOS, and WSL2, or `py -3` / `python` on Windows). Stop and tell the user if Python 3.8+ is missing.
-- Never use `sudo` or Administrator elevation, never modify system directories, and never install `pip` or `npm` packages.
-- Verify both `agy-stats.sha256` and `agy-stats.sig` against pinned public key `45fdf468d952accdcac5b6e3624f550cb065d463c82585bd889408816c686ec1` before executing any downloaded byte of `agy-stats`.
-- In non-interactive subshells, always invoke `~/.gemini/config/plugins/stats/bin/agy-stats` (or `~/.local/bin/agy-stats`) directly instead of the interactive `agy stats` shell wrapper function.
+* Require **Python 3.8+** (`python3` on Linux, macOS, and WSL2, or `py -3` / `python` on Windows). Stop and tell the user if Python 3.8+ is missing.
+
+* Never use `sudo` or Administrator elevation, never modify system directories, and never install `pip` or `npm` packages.
+
+* Verify both `agy-stats.sha256` and `agy-stats.sig` against pinned public key `45fdf468d952accdcac5b6e3624f550cb065d463c82585bd889408816c686ec1` before executing any downloaded byte of `agy-stats`.
+
+* In non-interactive subshells, always invoke `~/.gemini/config/plugins/stats/bin/agy-stats` (or `~/.local/bin/agy-stats`) directly instead of the interactive `agy stats` shell wrapper function.
 
 ## Step 1. Check Python 3.8+
 
-```sh
+```
 python3 -c "import sys; assert sys.version_info >= (3, 8), sys.version; print(sys.version.split()[0])"
+
 ```
 
 On Windows PowerShell, substitute `py -3` or `python` for `python3` in all commands below.
@@ -22,16 +26,20 @@ On Windows PowerShell, substitute `py -3` or `python` for `python3` in all comma
 If the user already specified their install scope and default view in chat, use those values directly. Otherwise ask two concise questions in one turn (using `ask_question` or your structured prompt tool when available):
 
 1. **Install scope** (`AGY_INSTALL_SCOPE`):
-   - `both` (Recommended): Install both the `/stats` Antigravity plugin and `~/.local/bin/agy-stats` with a fenced `agy stats` shell wrapper.
-   - `plugin-only`: Install only the self-contained `/stats` plugin under `~/.gemini/config/plugins/stats/` without touching `~/.local/bin` or shell configuration files.
+
+   * `both` (Recommended): Install both the `/stats` Antigravity plugin and `~/.local/bin/agy-stats` with a fenced `agy stats` shell wrapper.
+
+   * `plugin-only`: Install only the self-contained `/stats` plugin under `~/.gemini/config/plugins/stats/` without touching `~/.local/bin` or shell configuration files.
+
 2. **Default `/stats` view** (`slash_range`):
-   - `5h` (Recommended, active 5-hour quota window), `today` (since local midnight), `24h`, `7d`, `days` (10-day daily ledger), or `web` (launch Web Dashboard on `127.0.0.1:3872`).
+
+   * `5h` (Recommended, active 5-hour quota window), `today` (since local midnight), `24h`, `7d`, `days` (10-day daily ledger), or `web` (launch Web Dashboard on `127.0.0.1:3872`).
 
 ## Step 3. Verify Signature and Install
 
 Set `AGY_INSTALL_SCOPE` to `both` or `plugin-only` and run this self-contained Python 3.8+ stdlib verification and install script:
 
-```sh
+```
 AGY_INSTALL_SCOPE=both python3 - <<'PY'
 import hashlib, os, py_compile, re, subprocess, sys, tempfile, urllib.request
 
@@ -148,24 +156,27 @@ with tempfile.TemporaryDirectory(prefix="agy-stats-") as tmp:
         check=True,
     )
 PY
+
 ```
 
 ### Installing from a Local Git Checkout
 
 If the user already cloned this repository locally, run the built-in installer directly after verifying `sha256sum -c agy-stats.sha256`:
 
-```sh
+```
 python3 ./agy-stats --install --both --yes        # Or --plugin-only --yes
+
 ```
 
 ## Step 4. Apply Preferences and Verify
 
 Persist the user's chosen `slash_range` and print a live verification preview (if the user selected `web`, preview `5h` in the terminal so verification does not block on a long-running HTTP server):
 
-```sh
+```
 ~/.gemini/config/plugins/stats/bin/agy-stats --settings slash_range=5h
 ~/.gemini/config/plugins/stats/bin/agy-stats --version
 ~/.gemini/config/plugins/stats/bin/agy-stats --slash 5h
+
 ```
 
 On Windows, the bundled plugin script is at `$HOME\.gemini\config\plugins\stats\bin\agy-stats` (invoke via `py -3` or `python`).
@@ -174,29 +185,34 @@ On Windows, the bundled plugin script is at `$HOME\.gemini\config\plugins\stats\
 
 ### User-Space Footprint
 
-| Component | Path | Installed When |
-| :--- | :--- | :--- |
-| Antigravity `/stats` plugin & runtime | `~/.gemini/config/plugins/stats/` (`bin/agy-stats`, `plugin.json`, `hooks.json`) | `both` and `plugin-only` |
-| Antigravity `/stats` chat skill | `~/.gemini/config/skills/stats/SKILL.md` | `both` and `plugin-only` |
-| User configuration | `~/.config/agy-stats/config.json` | `both` and `plugin-only` |
-| Terminal CLI executable | `~/.local/bin/agy-stats` (`agy-stats.cmd` on Windows) | `both` only |
-| Scoped `agy stats` shell hook | `~/.config/fish/functions/agy.fish`, or fenced `# >>> agy-stats >>>` block in `~/.bashrc`, `~/.zshrc`, or PowerShell `$PROFILE` | `both` only |
+| Component | Path | Installed When | 
+| ----- | ----- | ----- | 
+| Antigravity `/stats` plugin & runtime | `~/.gemini/config/plugins/stats/` (`bin/agy-stats`, `plugin.json`, `hooks.json`) | `both` and `plugin-only` | 
+| Antigravity `/stats` chat skill | `~/.gemini/config/skills/stats/SKILL.md` | `both` and `plugin-only` | 
+| User configuration | `~/.config/agy-stats/config.json` | `both` and `plugin-only` | 
+| Terminal CLI executable | `~/.local/bin/agy-stats` (`agy-stats.cmd` on Windows) | `both` only | 
+| Scoped `agy stats` shell hook | `~/.config/fish/functions/agy.fish`, or fenced `# >>> agy-stats >>>` block in `~/.bashrc`, `~/.zshrc`, or PowerShell `$PROFILE` | `both` only | 
 
 ### Non-Interactive Settings Keys
 
 Configure preferences without TTY prompts via `~/.gemini/config/plugins/stats/bin/agy-stats --settings <key>=<value> ...`:
 
-- `slash_range=<range>`: Default `/stats` output (`5h`, `today`, `24h`, `7d`, `days`, `all`, `web`, or any `<N>m` / `<N>h` / `<N>d`).
-- `slash_sections=<csv>`: Comma-separated `/stats` sections (`quota,kpis,chart,models,sessions`).
-- `default_mode=<web|cli>`: Default mode when running bare `agy stats` in a terminal.
-- `auto_check_updates=<true|false>` and `auto_update=<true|false>`: Signed update check behavior.
-- `web.port=<int>` and `web.open_browser=<true|false>`: Local web server port (default `3872`) and browser auto-open toggle.
+* `slash_range=<range>`: Default `/stats` output (`5h`, `today`, `24h`, `7d`, `days`, `all`, `web`, or any `<N>m` / `<N>h` / `<N>d`).
+
+* `slash_sections=<csv>`: Comma-separated `/stats` sections (`quota,kpis,chart,models,sessions`).
+
+* `default_mode=<web|cli>`: Default mode when running bare `agy stats` in a terminal.
+
+* `auto_check_updates=<true|false>` and `auto_update=<true|false>`: Signed update check behavior.
+
+* `web.port=<int>` and `web.open_browser=<true|false>`: Local web server port (default `3872`) and browser auto-open toggle.
 
 ### Upgrades and Clean Removal
 
-```sh
+```
 ~/.gemini/config/plugins/stats/bin/agy-stats --check-update
 ~/.gemini/config/plugins/stats/bin/agy-stats --update
 ~/.gemini/config/plugins/stats/bin/agy-stats --uninstall --dry-run
 ~/.gemini/config/plugins/stats/bin/agy-stats --uninstall          # Add --purge to also delete ~/.config/agy-stats
+
 ```
