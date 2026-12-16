@@ -1,6 +1,7 @@
 # agy-stats
 
 Local telemetry, live quota tracking, and session analytics for **Google Antigravity** (`agy` CLI, ACP, and Desktop/IDE). Runs as a single-file Python 3.8+ stdlib script with a local web dashboard (`http://127.0.0.1:3872`), terminal reports (`agy stats`), and a zero-token `/stats` slash command.
+<img width="1537" height="1765" alt="image" src="https://github.com/user-attachments/assets/ba6db85e-0ed1-451e-b490-1538fc1647ee" />
 
 ## Install
 
