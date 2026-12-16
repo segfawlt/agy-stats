@@ -105,10 +105,9 @@ emoji_re = re.compile(r"[\U0001F300-\U0001FAFF]")
 
 for fname in (
     "agy-stats",
-    "install.sh",
-    "install.ps1",
     "release.sh",
     "README.md",
+    "INSTALL.md",
     "plugins/stats/plugin.json",
     "plugins/stats/hooks.json",
     "plugins/stats/README.md",
@@ -323,9 +322,8 @@ lines.extend([
     "### Quick Install / Upgrade",
     "```sh",
     "agy stats --update",
-    "# Fresh install (Linux):",
-    "curl -fsSL https://github.com/segfawlt/agy-stats/releases/latest/download/install.sh | sh",
     "```",
+    "For fresh installs via a coding agent, see [`INSTALL.md`](https://github.com/segfawlt/agy-stats/blob/main/INSTALL.md).",
 ])
 print("\n".join(lines))
 PYNOTES
@@ -416,8 +414,8 @@ fi
 
 sign_and_verify
 
-if [ -x "${HOME}/.local/bin/agy-stats" ] && [ -x "./install.sh" ]; then
-    ./install.sh --yes >/dev/null
+if [ -x "${HOME}/.local/bin/agy-stats" ]; then
+    python3 ./agy-stats --install --yes >/dev/null
     echo "  • Synced local binary -> ${HOME}/.local/bin/agy-stats (v${NEXT_VERSION})"
 fi
 
@@ -443,7 +441,7 @@ else
     git push origin "refs/tags/${TAG}"
 fi
 
-ASSETS=(agy-stats agy-stats.sha256 agy-stats.sig install.sh install.ps1)
+ASSETS=(agy-stats agy-stats.sha256 agy-stats.sig)
 NOTES_FILE="$(mktemp)"
 trap 'rm -f "${NOTES_FILE}"' EXIT
 printf '%s\n' "${NOTES_BODY}" > "${NOTES_FILE}"
